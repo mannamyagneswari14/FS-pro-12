@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses Catalog - Antigravity Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main class="main-content">
+        <div class="section-header" style="text-align: left; margin-bottom: 2rem;">
+            <h2>Explore Our Courses</h2>
+            <p>Develop critical skills with interactive lessons and master classes</p>
+        </div>
+
+        <!-- Search and Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="course-search" class="form-control" placeholder="Search by course name or category...">
+            </div>
+            
+            <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+                <select id="filter-level" class="form-control" style="width: 160px; margin-bottom: 0;">
+                    <option value="">All Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+
+                <select id="filter-category" class="form-control" style="width: 160px; margin-bottom: 0;">
+                    <option value="">All Categories</option>
+                    <!-- Hydrated dynamically -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Courses Grid -->
+        <div id="courses-grid" class="grid-3">
+            <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem;">
+                Loading courses...
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Antigravity Academy. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let allCourses = [];
+        let enrolledCourseIds = [];
+        const student = getLoggedInStudent();
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Load student enrollments if logged in to prevent duplicate enrollments
+            if (student) {
+                try {
+                    const enrollments = await apiRequest(`/enrollments/?student_id=${student.student_id}`);
+                    enrolledCourseIds = enrollments.map(e => e.course);
+                } catch (error) {
+                    console.error("Failed to load student enrollments", error);
+                }
+            }
+
+            // Load courses
+            try {
+                allCourses = await apiRequest("/courses/");
+                populateCategoryFilter();
+                renderCourses();
+                
+                // Add event listeners for live searching/filtering
+                document.getElementById("course-search").addEventListener("input", renderCourses);
+                document.getElementById("filter-level").addEventListener("change", renderCourses);
+                document.getElementById("filter-category").addEventListener("change", renderCourses);
+            } catch (error) {
+                console.error("Failed to load courses", error);
+                document.getElementById("courses-grid").innerHTML = `
+                    <div style="text-align: center; color: var(--danger); grid-column: 1/ -1; padding: 2rem;">
+                        Error loading courses. Please ensure the backend server is running.
+                    </div>
+                `;
+            }
+        });
+
+        function populateCategoryFilter() {
+            const select = document.getElementById("filter-category");
+            const categories = [...new Set(allCourses.map(c => c.category))];
+            categories.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.innerText = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderCourses() {
+            const grid = document.getElementById("courses-grid");
+            const searchQuery = document.getElementById("course-search").value.toLowerCase();
+            const selectedLevel = document.getElementById("filter-level").value;
+            const selectedCategory = document.getElementById("filter-category").value;
+
+            const filtered = allCourses.filter(c => {
+                const matchesSearch = c.course_name.toLowerCase().includes(searchQuery) || c.category.toLowerCase().includes(searchQuery);
+                const matchesLevel = selectedLevel === "" || c.level === selectedLevel;
+                const matchesCategory = selectedCategory === "" || c.category === selectedCategory;
+                return matchesSearch && matchesLevel && matchesCategory;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem;">
+                        No courses found matching your criteria.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = "";
+            filtered.forEach(course => {
+                const isEnrolled = enrolledCourseIds.includes(course.course_id);
+                const card = document.createElement("div");
+                card.className = "card-glass course-card";
+                card.innerHTML = `
+                    <span class="course-badge">${course.level}</span>
+                    <div class="course-card-body">
+                        <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                            ${course.category}
+                        </span>
+                        <h3 class="course-title">${course.course_name}</h3>
+                        <div class="course-meta">
+                            <div class="course-meta-item">
+                                <span>👨‍🏫</span> <span>${course.instructor_name || "Expert"}</span>
+                            </div>
+                            <div class="course-meta-item">
+                                <span>⏱️</span> <span>${course.duration}</span>
+                            </div>
+                        </div>
+                        <div class="course-price-container">
+                            <div class="course-price">$${parseFloat(course.price).toFixed(2)}</div>
+                            ${isEnrolled 
+                                ? `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.7;">Enrolled</button>`
+                                : `<button class="btn btn-primary btn-sm" onclick="enrollCourse(${course.course_id})">Enroll Now</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function enrollCourse(courseId) {
+            if (!student) {
+                showToast("Please log in as a student to enroll in courses", "warning");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+                return;
+            }
+
+            const enrollmentData = {
+                student: student.student_id,
+                course: courseId,
+                payment_status: "Paid",
+                course_status: "Active"
+            };
+
+            try {
+                await apiRequest("/enrollments/add/", "POST", enrollmentData);
+                showToast("Enrollment successful! Redirecting to your courses...", "success");
+                setTimeout(() => {
+                    window.location.href = "enrollments.html";
+                }, 1500);
+            } catch (error) {
+                console.error("Enrollment failed:", error);
+            }
+        }
+    </script>
+</body>
+</html>

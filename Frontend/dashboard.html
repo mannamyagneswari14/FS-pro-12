@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Antigravity Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main class="main-content">
+        <!-- Dashboard Greeting -->
+        <div class="card-glass" style="margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;">
+            <div>
+                <span style="font-size: 0.85rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                    Student Portal
+                </span>
+                <h2 style="font-size: 2rem; margin-top: 0.2rem;" id="welcome-title">Welcome Back!</h2>
+                <p id="student-meta-details" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.4rem;">
+                    Loading student profile...
+                </p>
+            </div>
+            <div>
+                <a href="courses.html" class="btn btn-primary btn-sm">🚀 Explore New Courses</a>
+            </div>
+        </div>
+
+        <!-- Dashboard Stat Cards -->
+        <div class="dashboard-grid">
+            <div class="card-glass stat-card">
+                <div class="stat-icon blue">📚</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-total-courses">-</span>
+                    <span class="stat-label">Total Courses</span>
+                </div>
+            </div>
+
+            <div class="card-glass stat-card">
+                <div class="stat-icon pink">⚡</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-active-courses">-</span>
+                    <span class="stat-label">Active Courses</span>
+                </div>
+            </div>
+
+            <div class="card-glass stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-completed-courses">-</span>
+                    <span class="stat-label">Completed Courses</span>
+                </div>
+            </div>
+
+            <div class="card-glass stat-card">
+                <div class="stat-icon amber">📋</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-pending-assignments">-</span>
+                    <span class="stat-label">Pending Assignments</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Double Column Section -->
+        <div class="dash-layout">
+            <!-- Left Panel: My Courses Progress -->
+            <div class="dashboard-section">
+                <div class="dashboard-title-bar">
+                    <h3>Course Progress Tracker</h3>
+                    <a href="enrollments.html" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">View All Enrollments ➔</a>
+                </div>
+                
+                <div id="dashboard-progress-list" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                    <div class="card-glass" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        Loading course progress details...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Learning Statistics -->
+            <div class="dashboard-section">
+                <div class="dashboard-title-bar">
+                    <h3>Learning Statistics</h3>
+                </div>
+
+                <div class="card-glass" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1.8rem; min-height: 300px;">
+                    <!-- Circular Donut SVG for statistics -->
+                    <div style="position: relative; width: 140px; height: 140px; margin-bottom: 1.5rem;">
+                        <svg width="140" height="140" viewBox="0 0 140 140">
+                            <!-- Background Circle -->
+                            <circle cx="70" cy="70" r="58" stroke="rgba(255, 255, 255, 0.05)" stroke-width="12" fill="transparent" />
+                            <!-- Active Circle -->
+                            <circle class="progress-ring-circle" id="donut-fill" cx="70" cy="70" r="58" stroke="url(#donut-grad)" stroke-width="12" fill="transparent" 
+                                    stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="donut-grad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#6366f1" />
+                                    <stop offset="100%" stop-color="#ec4899" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                            <span id="donut-percentage" style="font-size: 1.6rem; font-weight: 800; font-family: 'Outfit', sans-serif;">0%</span>
+                            <br>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Average</span>
+                        </div>
+                    </div>
+                    
+                    <h4 style="font-size: 1.05rem; margin-bottom: 0.5rem; font-weight: 600;">Overall Syllabus Completed</h4>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4;">
+                        Keep submitting assignments and finalizing lessons to get your graduation certificate.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Antigravity Academy. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const student = getLoggedInStudent();
+
+        if (!student) {
+            showToast("Please log in to view your dashboard", "warning");
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1000);
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (student) {
+                // Render profile details
+                document.getElementById("welcome-title").innerText = `Welcome Back, ${student.full_name}!`;
+                document.getElementById("student-meta-details").innerHTML = `
+                    <span>📧 ${student.email}</span> &nbsp;|&nbsp; 
+                    <span>📞 ${student.phone}</span> &nbsp;|&nbsp; 
+                    <span>🎓 ${student.qualification}</span>
+                `;
+
+                await loadDashboardData();
+            }
+        });
+
+        async function loadDashboardData() {
+            try {
+                // Fetch enrollments, assignments, courses
+                const enrollments = await apiRequest(`/enrollments/?student_id=${student.student_id}`);
+                const assignments = await apiRequest(`/assignments/?student_id=${student.student_id}`);
+                const courses = await apiRequest("/courses/");
+
+                // Calculate counts
+                const totalCourses = enrollments.length;
+                const activeCourses = enrollments.filter(e => e.course_status === "Active").length;
+                const completedCourses = enrollments.filter(e => e.course_status === "Completed").length;
+                const pendingAssignments = assignments.filter(a => a.status === "Pending").length;
+
+                // Update counts on UI
+                document.getElementById("stat-total-courses").innerText = totalCourses;
+                document.getElementById("stat-active-courses").innerText = activeCourses;
+                document.getElementById("stat-completed-courses").innerText = completedCourses;
+                document.getElementById("stat-pending-assignments").innerText = pendingAssignments;
+
+                // Calculate progress for each enrollment and compute overall average
+                let progressSum = 0;
+                const progressList = document.getElementById("dashboard-progress-list");
+
+                if (totalCourses === 0) {
+                    progressList.innerHTML = `
+                        <div class="card-glass" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            No course enrollments found. Let's enroll in one!
+                        </div>
+                    `;
+                    updateDonut(0);
+                    return;
+                }
+
+                progressList.innerHTML = "";
+                enrollments.forEach(enroll => {
+                    const progress = calculateProgress(enroll, assignments, courses);
+                    progressSum += progress;
+
+                    const barColor = progress === 100 ? "var(--success)" : "linear-gradient(to right, var(--primary), var(--secondary))";
+
+                    const item = document.createElement("div");
+                    item.className = "card-glass";
+                    item.style.padding = "1.2rem";
+                    item.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+                            <h4 style="font-size: 1.05rem;">${enroll.course_name}</h4>
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #ffffff;">${progress}%</span>
+                        </div>
+                        <div class="progress-container" style="margin: 0;">
+                            <div class="progress-bar-fill" style="width: ${progress}%; background: ${barColor};"></div>
+                        </div>
+                    `;
+                    progressList.appendChild(item);
+                });
+
+                // Set average progress in donut chart
+                const avgProgress = Math.round(progressSum / totalCourses);
+                updateDonut(avgProgress);
+
+            } catch (error) {
+                console.error("Failed to load dashboard data:", error);
+            }
+        }
+
+        function updateDonut(percent) {
+            const circle = document.getElementById("donut-fill");
+            const text = document.getElementById("donut-percentage");
+            
+            text.innerText = `${percent}%`;
+
+            // Circumference of our donut ring is 2 * Math.PI * 58 = 364.4
+            const circumference = 364.4;
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+    </script>
+</body>
+</html>

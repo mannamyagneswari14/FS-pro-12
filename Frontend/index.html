@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Academy - Modern LMS Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-text">
+                <h1 class="hero-title">Master New Skills with Expert Instructors</h1>
+                <p class="hero-subtitle">
+                    Explore high-quality video courses, complete interactive assignments, get feedback from specialists, and earn verified completion certificates.
+                </p>
+                <div class="auth-buttons">
+                    <a href="courses.html" class="btn btn-primary">Browse Courses ➔</a>
+                    <a href="register.html" class="btn btn-secondary">Get Started</a>
+                </div>
+            </div>
+            <div class="hero-img">
+                <div class="hero-glow"></div>
+                <!-- Premium Floating Graphic SVG -->
+                <svg class="hero-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="250" cy="250" r="180" fill="url(#hero-gradient)" fill-opacity="0.15"/>
+                    <rect x="150" y="160" width="200" height="180" rx="20" fill="rgba(30, 41, 59, 0.7)" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                    <!-- Visual representation of course code cards -->
+                    <rect x="175" y="190" width="150" height="24" rx="6" fill="url(#hero-gradient)" />
+                    <rect x="175" y="225" width="110" height="12" rx="4" fill="rgba(255,255,255,0.3)" />
+                    <rect x="175" y="247" width="130" height="12" rx="4" fill="rgba(255,255,255,0.3)" />
+                    <circle cx="200" cy="300" r="16" fill="#10b981" />
+                    <path d="M195 300L198 303L205 296" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="225" y="294" width="70" height="12" rx="4" fill="rgba(255,255,255,0.5)" />
+                    <circle cx="370" cy="180" r="40" fill="url(#accent-gradient)" />
+                    <!-- Dynamic details -->
+                    <path d="M370 170V190M360 180H380" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="hero-gradient" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1"/>
+                            <stop offset="1" stop-color="#ec4899"/>
+                        </linearGradient>
+                        <linearGradient id="accent-gradient" x1="330" y1="140" x2="410" y2="220" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#8b5cf6"/>
+                            <stop offset="1" stop-color="#ec4899"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Intro / Academy Showcase -->
+        <section class="intro-section">
+            <div class="section-header">
+                <h2>Why Choose Antigravity Academy?</h2>
+                <p>Designed for learners who demand visual and operational excellence</p>
+            </div>
+            
+            <div class="grid-3" style="margin-top: 2rem;">
+                <div class="card-glass">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.6rem;">
+                        <span>📚</span> Premium Curriculum
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.92rem;">
+                        Structured learning pathways in Development, Data Science, and Design built by senior professionals.
+                    </p>
+                </div>
+                <div class="card-glass">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.6rem;">
+                        <span>⚡</span> Interactive Assignments
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.92rem;">
+                        Test your practical abilities, receive scores, and track your ongoing syllabus improvements in real-time.
+                    </p>
+                </div>
+                <div class="card-glass">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.6rem;">
+                        <span>🏆</span> Certified Achievement
+                    </h3>
+                    <p style="color: var(--text-muted); font-size: 0.92rem;">
+                        Earn gorgeous completion certificates automatically when courses are finalized and assignments are graded.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Courses Grid -->
+        <section style="padding: 4rem 0;">
+            <div class="section-header">
+                <h2>Featured Courses</h2>
+                <p>Start learning today with our highly rated bootcamps</p>
+            </div>
+
+            <div id="featured-courses-grid" class="grid-3" style="margin-top: 2rem;">
+                <!-- Dynamically loaded -->
+                <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1;">
+                    Loading courses...
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Antigravity Academy. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Load courses from Backend
+            try {
+                const courses = await apiRequest("/courses/");
+                const featuredGrid = document.getElementById("featured-courses-grid");
+                
+                if (courses.length === 0) {
+                    featuredGrid.innerHTML = `
+                        <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 2rem;">
+                            No courses available at the moment.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                featuredGrid.innerHTML = "";
+                // Show up to 3 courses
+                courses.slice(0, 3).forEach(course => {
+                    const card = document.createElement("div");
+                    card.className = "card-glass course-card";
+                    card.innerHTML = `
+                        <span class="course-badge">${course.level}</span>
+                        <div class="course-card-body">
+                            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                                ${course.category}
+                            </span>
+                            <h3 class="course-title">${course.course_name}</h3>
+                            <div class="course-meta">
+                                <div class="course-meta-item">
+                                    <span>👨‍🏫</span> <span>${course.instructor_name || "Expert Instructor"}</span>
+                                </div>
+                                <div class="course-meta-item">
+                                    <span>⏱️</span> <span>${course.duration}</span>
+                                </div>
+                            </div>
+                            <div class="course-price-container">
+                                <div class="course-price">$${parseFloat(course.price).toFixed(2)}</div>
+                                <a href="courses.html" class="btn btn-primary btn-sm">Explore</a>
+                            </div>
+                        </div>
+                    `;
+                    featuredGrid.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Failed to load featured courses", error);
+                document.getElementById("featured-courses-grid").innerHTML = `
+                    <div style="text-align: center; color: var(--danger); grid-column: 1 / -1; padding: 2rem;">
+                        Failed to connect to the backend server. Make sure it is running!
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

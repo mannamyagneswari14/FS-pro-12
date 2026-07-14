@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Antigravity Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main class="main-content">
+        <div class="card-glass form-container">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <span style="font-size: 3rem;">📝</span>
+                <h2 style="font-size: 1.8rem; margin-top: 0.5rem;">Create Student Account</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Join thousands of students learning new skills</p>
+            </div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <input type="text" id="full_name" class="form-control" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="john.doe@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+1234567890" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="qualification" class="form-label">Qualification</label>
+                    <input type="text" id="qualification" class="form-control" placeholder="B.Tech Computer Science" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                Already have an account? <a href="login.html" style="color: var(--primary); font-weight: 600;">Log In</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Antigravity Academy. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById("register-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const full_name = document.getElementById("full_name").value;
+            const email = document.getElementById("email").value;
+            const phone = document.getElementById("phone").value;
+            const qualification = document.getElementById("qualification").value;
+            const password = document.getElementById("password").value;
+            
+            const submitData = {
+                full_name,
+                email,
+                phone,
+                qualification,
+                password
+            };
+            
+            try {
+                const response = await apiRequest("/students/add/", "POST", submitData);
+                showToast("Account created successfully! Please log in.", "success");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+            } catch (error) {
+                // Toast already showing from script.js apiRequest helper
+                console.error("Registration failed:", error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Enrollments - Antigravity Academy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main class="main-content">
+        <div class="section-header" style="text-align: left; margin-bottom: 2rem;">
+            <h2>My Enrolled Courses</h2>
+            <p>Track your syllabus completion status, view payments, and access certificates</p>
+        </div>
+
+        <div id="enrollments-list" class="grid-3">
+            <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem;">
+                Loading your enrollments...
+            </div>
+        </div>
+
+        <!-- Certificate Modal -->
+        <div id="cert-modal" class="modal">
+            <div class="modal-content" style="max-width: 850px; background: #070b13;">
+                <button class="modal-close" onclick="closeCertModal()">×</button>
+                <div class="certificate-preview-card" id="print-area">
+                    <div style="font-family: 'Outfit', sans-serif; font-size: 0.8rem; letter-spacing: 3px; color: var(--primary); margin-bottom: 1rem; text-transform: uppercase;">
+                        Certificate of Completion
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">This is proudly presented to</p>
+                    <h3 class="cert-name" id="cert-student-name">Student Name</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 1.5rem auto;">
+                        for successfully completing all syllabus modules and submitting required assignments for the professional course:
+                    </p>
+                    <h4 style="font-size: 1.8rem; font-family: 'Outfit', sans-serif; color: #a5b4fc; margin-bottom: 1rem;" id="cert-course-name">
+                        Course Name
+                    </h4>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 3rem;">
+                        Verified Course ID: <span id="cert-id" style="color: #ffffff; font-family: monospace;">CERT-10029</span> | Date: <span id="cert-date">July 14, 2026</span>
+                    </p>
+                    
+                    <div class="cert-footer">
+                        <div style="text-align: left;">
+                            <div class="cert-sign" style="font-size: 1.2rem; margin-bottom: 0.2rem;">Angela Yu</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.4rem; width: 150px;">
+                                Lead Instructor
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="cert-sign" style="font-size: 1.2rem; margin-bottom: 0.2rem;">Antigravity Academy</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.4rem; width: 150px;">
+                                Verification Body
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 1.5rem; display: flex; justify-content: center; gap: 1rem;">
+                    <button class="btn btn-primary btn-sm" onclick="printCertificate()">🖨️ Print Certificate</button>
+                    <button class="btn btn-secondary btn-sm" onclick="closeCertModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Antigravity Academy. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const student = getLoggedInStudent();
+
+        if (!student) {
+            showToast("Please log in to view your enrollments", "warning");
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1000);
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (student) {
+                await loadEnrollments();
+            }
+        });
+
+        async function loadEnrollments() {
+            try {
+                // Fetch enrollments, assignments, courses
+                const enrollments = await apiRequest(`/enrollments/?student_id=${student.student_id}`);
+                const assignments = await apiRequest(`/assignments/?student_id=${student.student_id}`);
+                const courses = await apiRequest("/courses/");
+
+                const grid = document.getElementById("enrollments-list");
+                if (enrollments.length === 0) {
+                    grid.innerHTML = `
+                        <div style="text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem; background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border-color);">
+                            <span style="font-size: 3rem;">📦</span>
+                            <h3 style="margin-top: 1rem; color: #ffffff;">No Enrollments Found</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">You haven't enrolled in any courses yet.</p>
+                            <a href="courses.html" class="btn btn-primary btn-sm">Explore Courses</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = "";
+                enrollments.forEach(enroll => {
+                    // Match course info
+                    const course = courses.find(c => c.course_id === enroll.course || c.course_name === enroll.course_name);
+                    const level = course ? course.level : "All Levels";
+                    const category = course ? course.category : "Learning";
+                    
+                    // Calculate progress dynamically
+                    const progress = calculateProgress(enroll, assignments, courses);
+                    
+                    const paymentBadge = enroll.payment_status === "Paid" 
+                        ? `<span class="badge badge-success">Paid</span>` 
+                        : `<span class="badge badge-warning">Pending Payment</span>`;
+
+                    let statusBadge = "";
+                    if (enroll.course_status === "Active") {
+                        statusBadge = `<span class="badge badge-success">Active</span>`;
+                    } else if (enroll.course_status === "Completed") {
+                        statusBadge = `<span class="badge badge-success" style="background: rgba(16, 185, 129, 0.25);">Completed</span>`;
+                    } else {
+                        statusBadge = `<span class="badge badge-danger">Cancelled</span>`;
+                    }
+
+                    const isCompleted = progress === 100 || enroll.course_status === "Completed";
+
+                    const card = document.createElement("div");
+                    card.className = "card-glass course-card";
+                    card.innerHTML = `
+                        <span class="course-badge">${level}</span>
+                        <div class="course-card-body">
+                            <div style="display:flex; justify-content: space-between; align-items:center;">
+                                <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                                    ${category}
+                                </span>
+                                ${statusBadge}
+                            </div>
+                            <h3 class="course-title" style="margin-top: 0.2rem;">${enroll.course_name}</h3>
+                            
+                            <div style="margin-top: 0.8rem;">
+                                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom: 0.3rem;">
+                                    <span style="color:var(--text-muted);">Syllabus Progress</span>
+                                    <span style="font-weight: 600; color: #ffffff;">${progress}%</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar-fill" style="width: ${progress}%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="course-meta" style="margin-top: 1rem; margin-bottom: 1rem; padding-bottom: 0.8rem;">
+                                <div class="course-meta-item" style="justify-content: space-between;">
+                                    <span>Payment Status:</span>
+                                    <span>${paymentBadge}</span>
+                                </div>
+                                <div class="course-meta-item" style="justify-content: space-between; font-size: 0.8rem; margin-top: 0.2rem;">
+                                    <span>Enrolled on:</span>
+                                    <span>${new Date(enroll.enrollment_date).toLocaleDateString()}</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 0.8rem; margin-top: auto;">
+                                ${isCompleted 
+                                    ? `<button class="btn btn-primary btn-sm" style="width: 100%; background: linear-gradient(135deg, #fbbf24, #d97706); box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);" onclick="viewCertificate('${enroll.course_name}', '${enroll.enrollment_id}')">🏆 Claim Certificate</button>`
+                                    : `<a href="assignments.html" class="btn btn-secondary btn-sm" style="width: 100%; text-align:center;">📋 View Assignments</a>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Error loading enrollments:", error);
+            }
+        }
+
+        function viewCertificate(courseName, enrollmentId) {
+            document.getElementById("cert-student-name").innerText = student.full_name;
+            document.getElementById("cert-course-name").innerText = courseName;
+            document.getElementById("cert-id").innerText = `CERT-${10000 + parseInt(enrollmentId)}`;
+            document.getElementById("cert-date").innerText = new Date().toLocaleDateString(undefined, {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById("cert-modal").style.display = "flex";
+        }
+
+        function closeCertModal() {
+            document.getElementById("cert-modal").style.display = "none";
+        }
+
+        function printCertificate() {
+            const printContent = document.getElementById("print-area").outerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            // Open print window
+            const printWindow = window.open('', '', 'height=600,width=900');
+            printWindow.document.write('<html><head><title>Print Certificate</title>');
+            printWindow.document.write('<link rel="stylesheet" href="style.css">');
+            printWindow.document.write('<style>');
+            printWindow.document.write('body { background: #ffffff !important; color: #000000 !important; padding: 2rem; display: flex; align-items: center; justify-content: center; min-height: 100vh; }');
+            printWindow.document.write('.certificate-preview-card { border: 8px double #d97706; padding: 3rem; background: #fff !important; color: #000 !important; box-shadow: none !important; width: 100%; max-width: 800px; text-align: center; }');
+            printWindow.document.write('.cert-name { color: #000 !important; text-decoration: underline; font-size: 2.5rem; }');
+            printWindow.document.write('h4 { color: #1e3a8a !important; font-size: 2rem !important; }');
+            printWindow.document.write('.cert-sign { color: #333 !important; }');
+            printWindow.document.write('span, p, div { color: #333 !important; }');
+            printWindow.document.write('</style></head><body>');
+            printWindow.document.write(printContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            
+            // Wait for styles to load, then print
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+    </script>
+</body>
+</html>
